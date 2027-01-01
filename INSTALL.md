@@ -61,6 +61,8 @@ clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
    # https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
    ```
 
-3. 之后仓库发布新版本时，Discover / Plugins 会显示 **Update available**，由你点击 **Update** 即可；确认弹窗会列出目标 commit，不会在后台静默替换。
+3. 之后仓库发布新版本时，**Discover** 卡片会显示 **Update available / Update**，由你点击 **Update** 即可；确认弹窗会列出目标 commit，不会在后台静默替换。
+
+> 为什么「已安装」详情页不像 npm 插件那样有「重新检查 / 已是最新版本」？那是 DSH 只对 registry 包开放的 Versions 检查；Git 包没有 Versions 区块，更新检测走 Discover + 市场索引。若需要完全一致的「已安装详情页版本检查」，需把插件发布到 npm registry（包名也会随之改变）。
 
 > 维护者发版：更新 `package.json` 版本与 `releases.json`（version / commit / publishTimestamp），运行 `node scripts/build-market-index.mjs` 生成 `market-index.json`，推送 GitHub 即可；不要替使用者自动调用 `install_bundle`。
