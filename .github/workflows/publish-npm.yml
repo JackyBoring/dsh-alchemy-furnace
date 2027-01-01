@@ -1,0 +1,34 @@
+name: publish npm
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Deterministic doctor gate
+        run: node scripts/doctor.mjs
+      - name: Verify tag, version and index alignment
+        run: |
+          node -e '
+            const pkg = require("./package.json");
+            const idx = require("./market-index.json");
+            const top = idx.plugins[0].versions[0];
+            if (process.env.GITHUB_REF_NAME !== "v" + pkg.version) throw new Error("tag != v" + pkg.version);
+            if (top.version !== pkg.version) throw new Error("index top version != package version");
+          '
+          TOP=$(node -p 'require("./market-index.json").plugins[0].versions[0].source.commit')
+          git merge-base --is-ancestor "$TOP" "$GITHUB_SHA"
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

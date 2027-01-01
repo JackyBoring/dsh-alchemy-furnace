@@ -19,6 +19,12 @@
 
 见 [INSTALL.md](INSTALL.md)。
 
+## 发布节奏
+
+- 合并到 `master` → `doctor` 工作流跑确定性门禁并检查市场索引是否最新
+- 推送 `v<version>` tag（如 `v1.4.0`）→ `publish npm` 工作流校验 tag / 版本 / 索引后自动发布到 npm
+- 需在仓库 Settings → Secrets 配置 `NPM_TOKEN`（npm Automation token，具备 `dsh-alchemy-furnace` 发布权限）
+
 ## 界面能力
 
 - 等高 Agent 卡：角色 + 活动条（RUN/STALL/ENDED/IDLE + 正在执行什么）+ 上下文趋势 + 当前任务，点击进 Agent 详情抽屉

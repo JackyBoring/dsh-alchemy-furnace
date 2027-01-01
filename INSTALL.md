@@ -2,24 +2,32 @@
 
 ## 1. 安装 UI 插件（必需）
 
-### 方式 A：直接从 GitHub 安装（推荐，无需 clone，仓库根即插件包）
+### 方式 A：npm 安装（推荐，装完原生支持更新检查）
+
+1. 打开 DSH → **Plugins（插件）** → **Add plugin（添加插件）**
+2. 输入包名：`dsh-alchemy-furnace`
+3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功
+
+> npm 版本由 GitHub Actions 在打 `v<version>` tag 后自动发布；Installed 详情页原生提供「重新检查 / 已是最新版本 / 更新」，无需额外配置。
+
+### 方式 B：直接从 GitHub 安装（无需 clone，仓库根即插件包）
 
 1. 打开 DSH → **Plugins（插件）** → **Add plugin（添加插件）**
 2. 粘贴下面的 GitHub 地址之一（无需 `path:` 子目录参数）：
 
    ```
-   github:JackyBoring/dsh-alchemy-furnace#3ccd5088945026db6d59464b6e021d124fd0b629
+   github:JackyBoring/dsh-alchemy-furnace#<commit>
    # 或跟随默认分支：
    github:JackyBoring/dsh-alchemy-furnace
    # 或完整 HTTPS 地址：
-   https://github.com/JackyBoring/dsh-alchemy-furnace.git#3ccd5088945026db6d59464b6e021d124fd0b629
+   https://github.com/JackyBoring/dsh-alchemy-furnace.git#<commit>
    ```
 
 3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功
 
 > 注意：裸写 `JackyBoring/dsh-alchemy-furnace` 会被当成 npm 包名并报 `not a package name the registry accepts`，必须带 `github:` 前缀或用完整 HTTPS URL。
 
-### 方式 B：本地目录安装
+### 方式 C：本地目录安装
 
 clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 
