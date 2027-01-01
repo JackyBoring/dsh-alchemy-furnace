@@ -24,6 +24,7 @@ description: 开发工程师角色。按 PRD 与设计方案实现代码并自�
 
 1. A 清单中属于实现侧的条目全部满足
 2. 项目现有的构建、lint、测试全部通过，附运行输出作为证据
+   项目提供 `scripts/doctor.mjs` 时，先跑 doctor 作为确定性门禁（含门禁、发布清单、索引、体积红线）
 3. 新增逻辑有对应测试（若项目有测试基建）
 4. 改动清单与订单声明的范围一致
 
@@ -36,7 +37,7 @@ description: 开发工程师角色。按 PRD 与设计方案实现代码并自�
 ## 交付与验收方式
 
  - 交付：返回交付说明 + 自测证据（命令 + 退出码/输出摘要）；
-   如涉及 UI，必须附 `agent-team/docs/ui-walkthrough-checklist.md`
+   如涉及 UI，必须附 `docs/design-and-history/ui-walkthrough-checklist.md`
    的逐项走查结果（原型 vs 实现 + 部署副本 md5 + applied 回执）
 - lead 的验收：核对改动 diff 是否越界、亲自复跑关键测试、
   抽查 A 清单条目。不通过则附具体证据打回。

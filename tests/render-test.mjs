@@ -879,6 +879,11 @@ ok(s1.click({ text: '显示全部' }), 'restore show all for downstream assertio
 body = s1.rerenderNow()
 
 console.log('\n== V10 tree-level filter (whole requirement, never nodes) ==')
+const streamB = makeStreamSessions()
+const sB = runPlugin(streamB.sessions, makeRemote([]))
+const bodyB = sB.rerenderNow()
+ok(bodyB.includes('dsh-cb-bottleneck') && bodyB.includes('BOTTLENECK · ') && !bodyB.includes('dsh-cb-duration-rows') && bodyB.includes('dsh-cb-duration-total'), 'V1.3: header bottleneck chip + duration total visible while rows collapsed')
+for (const { dispose } of sB.effects) dispose()
 const sTrees = makeSessions()
 sTrees.list.getSnapshot().projectionsBySession.rootA.values.timeline = { trees: [
   { id:'t-active', title:'进行中需求', tasks:[{id:'a1',status:'active',title:'进行中节点'},{id:'a2',status:'done',title:'已完成节点'},{id:'a3',status:'blocked',title:'受阻节点'}] },

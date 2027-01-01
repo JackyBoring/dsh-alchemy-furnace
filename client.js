@@ -122,6 +122,7 @@ window.__ModuleLoader__.load({
       colActive: '进行中',
       colDone: '已完成',
       treeProgress: '需求进度',
+      bottleneckTip: '瓶颈阶段：{stage}（按真实事件耗时计算）',
       healthNormal: '正常',
       healthStalled: '停滞',
       healthFailed: '未正常结束',
@@ -234,6 +235,7 @@ window.__ModuleLoader__.load({
       colActive: 'In progress',
       colDone: 'Done',
       treeProgress: 'Requirement progress',
+      bottleneckTip: 'Bottleneck stage: {stage} (derived from real event timings)',
       healthNormal: 'Healthy',
       healthStalled: 'Stalled',
       healthFailed: 'did not finish',
@@ -754,7 +756,7 @@ window.__ModuleLoader__.load({
       const times = STAGES.map((_, idx) => {
         const role = Object.keys(ROLE_ZH).find(k => ROLE_STAGE[k] === idx)
         const ev = rows.find(e => e.event?.type === 'subagent/catalog' && role && String(e.event.data?.name ?? '').toLowerCase() === role)
-        return ev && Number.isFinite(ev.time) ? ev.time : null
+        return ev && Number.isFinite(ev.event?.time) ? ev.event.time : null
       })
       const out = []
       for (let i = 0; i < STAGES.length; i++) {
@@ -1815,6 +1817,7 @@ window.__ModuleLoader__.load({
 
       const log = useMemo(() => buildLog(eventEntries, t), [eventEntries, t])
       const stage = useMemo(() => deriveStage(catalog, list), [catalog, list])
+      const dur = useMemo(() => stageDurations(eventEntries, stage), [eventEntries, stage])
       const taskCount = trees !== null ? trees.reduce((sum, tree) => sum + (Array.isArray(tree.tasks) ? tree.tasks.length : 0), 0) : 0
       // Newest requirement first; filter at whole-tree level, never at node level.
       const displayTrees = trees === null ? null : trees.slice().reverse()
@@ -2039,6 +2042,10 @@ window.__ModuleLoader__.load({
             h(Logo, { running: live && viewState.motion }),
             h("span", { className: "dsh-cb-title" }, t("title")),
             h("span", { className: "dsh-cb-sys" }, "SYS // TELEMETRY"),
+            dur.bottleneck !== null && dur.totalMs > 0
+              ? h("span", { className: "dsh-cb-bottleneck", title: t("bottleneckTip", { stage: dur.rows[dur.bottleneck].label }) },
+                  "BOTTLENECK · " + dur.rows[dur.bottleneck].label + " " + fmtDuration(dur.rows[dur.bottleneck].ms))
+              : null,
             h("span", { className: "dsh-cb-live" + (live ? "" : " idle") },
               h("span", { className: "dsh-cb-dot " + (live ? "dsh-cb-dot-normal dsh-cb-live-dot" : "dsh-cb-dot-off"), "aria-hidden": true }),
               live ? "LIVE" : "IDLE"),
@@ -2474,6 +2481,7 @@ window.__ModuleLoader__.load({
       '.dsh-cb-root{--ease-out:cubic-bezier(.23,1,.32,1);background-color:var(--cb-bg);background-image:radial-gradient(circle at 88% -8%,var(--cb-accent-dim),transparent 38%),linear-gradient(var(--cb-grid) 1px,transparent 1px),linear-gradient(90deg,var(--cb-grid) 1px,transparent 1px);background-size:100% 100%,32px 32px,32px 32px;}',
       '.dsh-cb-header{background:linear-gradient(90deg,var(--cb-surface-active),var(--cb-surface) 42%);border:1px solid var(--cb-border-active);border-top:3px solid var(--cb-accent);box-shadow:0 0 0 1px var(--cb-accent-subtle),0 12px 30px var(--cb-accent-subtle);}',
       '.dsh-cb-sys{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--cb-accent-text);border:1px solid var(--cb-accent);background:var(--cb-surface-active);padding:2px 7px;flex:none;}',
+      '.dsh-cb-bottleneck{font-size:10px;font-weight:600;letter-spacing:.6px;color:var(--cb-accent-text);border:1px solid var(--cb-card-line);background:var(--cb-surface-active);padding:2px 7px;flex:none;font-variant-numeric:tabular-nums;}',
       '.dsh-cb-section{position:relative;box-shadow:0 8px 24px var(--cb-accent-subtle);transition:border-color 140ms var(--ease-out);}',
       '.dsh-cb-section::before,.dsh-cb-section::after{content:" ";position:absolute;width:10px;height:10px;border-color:var(--cb-accent);border-style:solid;pointer-events:none;}',
       '.dsh-cb-section::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}.dsh-cb-section::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}',

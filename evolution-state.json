@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "last_run_at": "2027-01-01T18:50:00+08:00",
+  "iteration": "1.3.0",
+  "source": "@poteto 7-layer determinism + incremental evolution protocol",
+  "cursor_commit": "30b5f1c",
+  "red_lines": {
+    "client.js_max_lines": 3000,
+    "SKILL.md_max_lines": 160,
+    "changelog_lines_per_release": "1-3"
+  },
+  "rules": [
+    "No high-signal delta -> no cosmetic change",
+    "Merge or supersede in place, never append contradictory rules",
+    "Verify deterministically before touching profile state"
+  ]
+}

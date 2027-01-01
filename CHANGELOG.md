@@ -1,5 +1,11 @@
 # 炼丹炉更新日志
 
+## 1.3.0
+
+ - 吸收土豆姐（@poteto）确定性工程方法：新增行为级 `docs/feature-map.md`、`scripts/doctor.mjs` 一条命令门禁与 `evolution-state.json` 防膨胀红线。
+ - 修复 `stageDurations` 读取 `ev.time` 而非 `ev.event.time` 的 bug，阶段耗时与瓶颈恢复真实数据；顶栏常驻瓶颈提示（折叠阶段耗时也可见）。
+ - tester / developer 技能补 shift left 与 Feature Map 扫描顺序；门禁 484/484。
+
 ## 1.2.0
 
  - 包名统一为无 scope 的 `dsh-alchemy-furnace`（与仓库同名，对齐 DSH 内置/官方插件的命名风格）；插件行 id 同步为 `dsh-alchemy-furnace:kanban`。
