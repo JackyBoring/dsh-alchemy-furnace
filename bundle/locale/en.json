@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Alchemy Furnace",
+    "description": "A session-bound tab for multi-agent collaboration: role cards with live activity and context, whole-requirement Timeline filtering, task board and terminal-style activity log. Follows the host light/dark theme; read-only view.",
+    "detail": "docs/DETAIL.md"
+  }
+}

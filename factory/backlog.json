@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "updatedAt": "2027-01-01T09:47:55.548Z",
+  "items": [
+    {
+      "id": "B-001",
+      "title": "补齐 V7 F7 流式日志的「↓ N 条新日志」提示",
+      "repo": "dsh-plugin",
+      "priority": 10,
+      "status": "done",
+      "dependsOn": [],
+      "note": "改 .dsh-created-plugins/90e457be-b13d-45ba-a175-a8a9e6b915c6/bundle/client.js：日志窗滚出可视区（窗口不可见）时显示「↓ N 条新日志」提示行、点击滚到底；门禁 render-test.mjs 补断言。",
+      "createdAt": "2027-01-01T16:00:00+08:00",
+      "updatedAt": "2027-01-01T09:47:55.548Z",
+      "runId": "run-mycribdx",
+      "summary": "补齐 V7 F7「↓ N 条新日志」提示行闭环与生命周期修复（B1–B4/E1/N1–N3），render-test 477/477 全过并同步部署副本（含外部并发 V10 主题收敛）",
+      "completedAt": "2027-01-01T09:47:55.540Z"
+    }
+  ]
+}
