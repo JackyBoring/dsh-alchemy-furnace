@@ -56,7 +56,9 @@ clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 2. 出现 **Discover** 标签 → **Add index source**，填入：
 
    ```
-   https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
+   https://cdn.jsdelivr.net/gh/JackyBoring/dsh-alchemy-furnace@master/market-index.json
+   # 或直连 GitHub（网络通畅时）：
+   # https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
    ```
 
 3. 之后仓库发布新版本时，Discover / Plugins 会显示 **Update available**，由你点击 **Update** 即可；确认弹窗会列出目标 commit，不会在后台静默替换。
