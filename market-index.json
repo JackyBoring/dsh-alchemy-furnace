@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Alchemy Furnace",
+    "zh": "炼丹炉"
+  },
+  "description": {
+    "en": "Multi-agent collaboration console for DSH",
+    "zh": "DSH 多 Agent 协作控制台"
+  },
+  "plugins": [
+    {
+      "name": "@local/alchemy-furnace",
+      "title": "炼丹炉",
+      "description": "炼丹炉：多 Agent 协作控制台。会话侧 Tab 绑定当前会话，横向卡片展示各角色 Agent 状态与当前活动，Timeline 需求树按整棵需求筛选，任务三栏与终端式协作日志，蓝白科技主题跟随宿主深浅切换",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IueCvOS4ueeCiSI+CiAgPHBhdGggZD0iTTkuNSAxNS41aDE3bC0yLjIgMTIuMmEyIDIgMCAwIDEtMiAxLjhoLTguNmEyIDIgMCAwIDEtMi0xLjhMOS41IDE1LjVaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTcuNSAxMi41aDIxYTEuNSAxLjUgMCAwIDEgMCAzaC0yMWExLjUgMS41IDAgMCAxIDAtM1oiIGZpbGw9IiMyNTYzZWIiLz4KICA8cGF0aCBkPSJNMTggMjcuNWMtMy42LTIuMS00LjQtNS4yLTItOC4yLjMgMS44IDEuMiAyLjYgMiAzLjEuOC0uNSAxLjctMS4zIDItMy4xIDIuNCAzIDEuNiA2LjEtMiA4LjJaIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHBhdGggZD0iTTE4IDI2LjRjLTEuNy0xLjEtMi4xLTIuOC0xLTQuNS41LjkgMSAxLjMgMSAxLjYgMC0uMy41LS43IDEtMS42IDEuMSAxLjcuNyAzLjQtMSA0LjVaIiBmaWxsPSIjMzhiZGY4Ii8+CiAgPHBhdGggZD0iTTEyLjUgMjEuNWgyLjJNMjEuMyAyMS41aDIuMiIgc3Ryb2tlPSIjNjBhNWZhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=",
+      "author": "JackyBoring",
+      "homepage": "https://github.com/JackyBoring/dsh-alchemy-furnace#readme",
+      "repository": {
+        "url": "https://github.com/JackyBoring/dsh-alchemy-furnace"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1798799815,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/JackyBoring/dsh-alchemy-furnace.git",
+            "commit": "ea33bc30e7b3fd7aeff93fb416a37dbc9b952e0d"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.2"
+          }
+        },
+        {
+          "version": "1.0.1",
+          "publishTimestamp": 1798799573,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/JackyBoring/dsh-alchemy-furnace.git",
+            "commit": "0469d4891682fa79f894d8b228aec529f1cb6ffc"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.2"
+          }
+        },
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1798797500,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/JackyBoring/dsh-alchemy-furnace.git",
+            "commit": "4ad2e45e4667208534fd3a46d9449dd696b67dfa"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.2"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -47,3 +47,18 @@ clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 ## 4. 卸载
 
 在 Plugins 中移除 `@local/alchemy-furnace` 即可；只移除 Tab、样式与订阅，不删除任何数据。
+
+## 5. 后续更新（无需重装，自己点更新）
+
+插件包名就是 **`@local/alchemy-furnace`**（Plugins 详情页显示的名字）。Git 安装的包不会像 npm 包那样自动弹出 Versions 检查，按下面一次配置后即可在界面里识别更新：
+
+1. **Plugins** → **Experimental plugins** → 打开 **Custom plugin indexes**
+2. 出现 **Discover** 标签 → **Add index source**，填入：
+
+   ```
+   https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
+   ```
+
+3. 之后仓库发布新版本时，Discover / Plugins 会显示 **Update available**，由你点击 **Update** 即可；确认弹窗会列出目标 commit，不会在后台静默替换。
+
+> 维护者发版：更新 `package.json` 版本与 `releases.json`（version / commit / publishTimestamp），运行 `node scripts/build-market-index.mjs` 生成 `market-index.json`，推送 GitHub 即可；不要替使用者自动调用 `install_bundle`。
