@@ -118,6 +118,9 @@ window.__ModuleLoader__.load({
       sectionPipeline: '流水线 × Agent',
       sectionTasks: '任务树',
       sectionLog: '协作日志',
+      logSearch: '筛选日志',
+      logSearchPlaceholder: '筛选关键词…',
+      logEmptyQuery: '没有匹配的日志',
       colTodo: '待办',
       colActive: '进行中',
       colDone: '已完成',
@@ -231,6 +234,9 @@ window.__ModuleLoader__.load({
       sectionPipeline: 'Pipeline × Agents',
       sectionTasks: 'Task tree',
       sectionLog: 'Activity log',
+      logSearch: 'Filter log',
+      logSearchPlaceholder: 'Filter keyword…',
+      logEmptyQuery: 'No matching log rows',
       colTodo: 'To do',
       colActive: 'In progress',
       colDone: 'Done',
@@ -647,6 +653,7 @@ window.__ModuleLoader__.load({
     taskShowAll: false, // default focus on active tasks only
     taskDoneOnly: false, // explicit done-only filter
     compareOpen: false,
+    logQuery: '',
     notifiedAgents: new Set(),
     // V7/F7: stream-new hint state (memory only, session-scoped).
     logVisible: true,
@@ -1500,10 +1507,10 @@ window.__ModuleLoader__.load({
             : h('div', { className: 'dsh-cb-modal-sub' }, t('compareGrowing', { n: frames.length }))))
     }
     /** Board log: append-only, deepest layer. */
-    function LogColumn({ t, rows, logRef }) {
+    function LogColumn({ t, rows, logRef, query }) {
       return h("div", { className: "dsh-cb-log", ref: logRef },
         rows.length === 0
-          ? h("div", { className: "dsh-cb-empty" }, t("emptyLog"))
+          ? h("div", { className: "dsh-cb-empty" }, query ? t("logEmptyQuery") : t("emptyLog"))
           : rows.map((row, idx) => h("div", {
             className: "dsh-cb-log-row" + (!seenLogSeqs.has(row.seq) ? " dsh-cb-enter-fast" : ""),
             key: row.seq,
@@ -1931,6 +1938,9 @@ window.__ModuleLoader__.load({
         }
       }
       viewState.shownRows = shownLog
+      const logQ = viewState.logQuery.trim().toLowerCase()
+      const shownLogRows = logQ === '' ? shownLog : shownLog.filter(row =>
+        String(row.text ?? '').toLowerCase().includes(logQ) || String(row.role ?? '').toLowerCase().includes(logQ))
       const clearStreamNew = () => {
         // B3/E5: restore visible state first, then scroll in a post-commit
         // effect against the newly supplemented top row (newest-first).
@@ -2109,8 +2119,19 @@ window.__ModuleLoader__.load({
                 h("section", { className: "dsh-cb-section" },
                   h("div", { className: "dsh-cb-section-label" },
                     t("sectionLog"),
-                    h("span", { className: "dsh-cb-count" }, t("logCount", { n: shownLog.length }))),
-                  h(LogColumn, { t, rows: shownLog, logRef }))))),
+                    h("span", { className: "dsh-cb-count" }, t("logCount", { n: shownLogRows.length })),
+                    h("input", {
+                      className: "dsh-cb-log-search",
+                      type: "search",
+                      value: viewState.logQuery,
+                      placeholder: t("logSearchPlaceholder"),
+                      "aria-label": t("logSearch"),
+                      onChange: e => { viewState.logQuery = String(e.target.value ?? ''); poke() },
+                    }),
+                    viewState.logQuery !== ''
+                      ? h("button", { className: "dsh-cb-log-clear", "aria-label": t("cancel"), title: t("cancel"), onClick: () => { viewState.logQuery = ''; poke() } }, "×")
+                      : null),
+                  h(LogColumn, { t, rows: shownLogRows, query: logQ, logRef }))))),
         // V7/F7: viewport-bottom hint lives outside .dsh-cb-dim-filter, same
         // fixed layer as Drawer (dim filter would create a fixed containing block).
         streamLive && viewState.streamNewShown && viewState.unread >= 1
@@ -2356,6 +2377,11 @@ window.__ModuleLoader__.load({
       '.dsh-cb-task-done{font-size:10px;color:var(--cb-text-2);font-variant-numeric:tabular-nums;flex:none;}',
       // ⑤ log terminal
       '.dsh-cb-log{background:var(--cb-bg-feed);border:1px solid var(--cb-card-line);padding:8px 12px;display:flex;flex-direction:column;}',
+      '.dsh-cb-log-search{margin-left:auto;flex:none;font-family:inherit;font-size:11px;line-height:1.4;min-height:26px;padding:3px 8px;max-width:180px;background:var(--cb-surface);color:var(--cb-text);border:1px solid var(--cb-card-line);}',
+      '.dsh-cb-log-search::placeholder{color:var(--cb-text-3);}',
+      '.dsh-cb-log-clear{flex:none;font-family:inherit;font-size:13px;line-height:1;min-height:26px;padding:3px 8px;background:var(--cb-surface);color:var(--cb-text-2);border:1px solid var(--cb-card-line);cursor:pointer;}',
+      '.dsh-cb-log-clear:hover{background:var(--cb-surface-hover);border-color:var(--cb-card-line-hover);}',
+      '.dsh-cb-log-clear:active,.dsh-cb-log-search:active{transform:scale(.97);}',
       '.dsh-cb-log-row{display:flex;gap:12px;align-items:baseline;min-width:0;padding:6px 4px;border-bottom:1px solid var(--cb-border);font-size:12px;transition:background-color .15s;}',
       '.dsh-cb-log-row:hover{background:var(--cb-surface);}',
       '.dsh-cb-log-row:last-child{border-bottom:none;}',

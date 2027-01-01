@@ -1,5 +1,11 @@
 # 炼丹炉更新日志
 
+## 1.4.0
+
+ - 协作日志新增关键词筛选（匹配正文与角色、实时计数、空结果提示、一键清除），只影响展示，不改 append-only 与新日志提示语义。
+ - 新增 GitHub Actions `doctor` 工作流：push/PR 自动跑确定性门禁并校验 `market-index.json` 是否与版本清单一致。
+ - 门禁扩到 490/490；Feature Map 同步更新。
+
 ## 1.3.0
 
  - 吸收土豆姐（@poteto）确定性工程方法：新增行为级 `docs/feature-map.md`、`scripts/doctor.mjs` 一条命令门禁与 `evolution-state.json` 防膨胀红线。
