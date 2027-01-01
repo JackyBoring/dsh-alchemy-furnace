@@ -895,6 +895,8 @@ ok(!treeBodyDone.includes('进行中需求') && !treeBodyDone.includes('进行�
 ok(sTree.click({ text:'显示全部' }), 'show all requirements clickable')
 const treeBodyAll = sTree.rerenderNow()
 ok(treeBodyAll.includes('进行中需求') && treeBodyAll.includes('已完成需求') && treeBodyAll.indexOf('已完成需求') < treeBodyAll.indexOf('进行中需求'), 'show all: newest requirement first, all nodes intact')
+ok(treeBodyAll.includes('1/3') && treeBodyAll.includes('2/2'), 'V1.1: requirement progress done/total derived from real nodes')
+ok(treeBodyAll.includes('dsh-cb-tree-track') && treeBodyAll.includes('dsh-cb-tree-fill') && treeBodyAll.includes('aria-valuenow="33"'), 'V1.1: requirement progress bar with aria value')
 
 console.log('\n== F7 thinking wave + F6 halo (VM states) ==')
 eq((body.match(/dsh-cb-wave/g) ?? []).length, 1, 'A11: stalled builder card shows the three-dot wave')
@@ -1400,5 +1402,7 @@ for (const { dispose, label } of [...s1.effects, ...s5.effects, ...s6.effects, .
 }
 eq(s1.dicts.kanbanV3 && Object.keys(s1.dicts.kanbanV3).length, 0, 'locale dictionaries disposed')
 
+const iconSvg = readFileSync(join(pkgDir, 'icon.svg'), 'utf8')
+ok(iconSvg.includes('width="36" height="36" viewBox="0 0 36 36"') && !iconSvg.includes('<rect') && !iconSvg.includes('<style'), 'V1.1: 36x36 transparent self-contained furnace icon')
 console.log('\n' + (failures === 0 ? 'ALL ' + checks + ' CHECKS PASSED' : failures + ' of ' + checks + ' CHECKS FAILED'))
 process.exitCode = failures === 0 ? 0 : 1

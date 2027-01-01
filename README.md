@@ -29,6 +29,6 @@
 
 ## 质量记录
 
- - 门禁 `tests/render-test.mjs` 477/477 全过
+ - 门禁 `tests/render-test.mjs` 480/480 全过
 - UI 走查节点见 [docs/design-and-history/ui-walkthrough-checklist.md](docs/design-and-history/ui-walkthrough-checklist.md)
 - 空白视图根因与修复见 [docs/design-and-history/test-reports/blank-view-root-cause.md](docs/design-and-history/test-reports/blank-view-root-cause.md)

@@ -121,6 +121,7 @@ window.__ModuleLoader__.load({
       colTodo: '待办',
       colActive: '进行中',
       colDone: '已完成',
+      treeProgress: '需求进度',
       healthNormal: '正常',
       healthStalled: '停滞',
       healthFailed: '未正常结束',
@@ -232,6 +233,7 @@ window.__ModuleLoader__.load({
       colTodo: 'To do',
       colActive: 'In progress',
       colDone: 'Done',
+      treeProgress: 'Requirement progress',
       healthNormal: 'Healthy',
       healthStalled: 'Stalled',
       healthFailed: 'did not finish',
@@ -1307,6 +1309,8 @@ window.__ModuleLoader__.load({
       const allTasks = Array.isArray(tree.tasks) ? tree.tasks : []
       // Requirement-level filter never filters nodes inside the tree.
       const tasks = allTasks.slice()
+      const doneCount = tasks.filter(task => task?.status === 'done' || task?.status === 'retired').length
+      const pct = tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 100
       const byId = useMemo(() => new Map(allTasks.map(task => [task.id, task])), [tree])
       const columns = useMemo(() => {
         const cols = { todo: [], active: [], done: [] }
@@ -1317,6 +1321,9 @@ window.__ModuleLoader__.load({
       return h("div", { className: "dsh-cb-tree" },
         h("div", { className: "dsh-cb-tree-title" },
           h("span", { className: "dsh-cb-tree-name", title: tree.title }, tree.title),
+          h("span", { className: "dsh-cb-tree-progress" }, doneCount + "/" + tasks.length),
+          h("div", { className: "dsh-cb-tree-track", role: "progressbar", "aria-label": t("treeProgress"), "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 },
+            h("div", { className: "dsh-cb-tree-fill", style: { width: pct + "%" } })),
           h("span", { className: "dsh-cb-count" }, String(tasks.length))),
         h("div", { className: "dsh-cb-cols" },
             order.map(([key, label]) => h("div", { className: "dsh-cb-col", key },
@@ -2323,6 +2330,9 @@ window.__ModuleLoader__.load({
       '.dsh-cb-tree{display:flex;flex-direction:column;gap:8px;min-width:0;}',
       '.dsh-cb-tree-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;min-width:0;}',
       '.dsh-cb-tree-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}',
+      '.dsh-cb-tree-progress{flex:none;font-size:10px;font-weight:600;color:var(--cb-accent-text);font-variant-numeric:tabular-nums;}',
+      '.dsh-cb-tree-track{flex:1;min-width:24px;max-width:140px;height:3px;background:var(--cb-card-line);overflow:hidden;}',
+      '.dsh-cb-tree-fill{height:100%;background:var(--cb-accent);}',
       '.dsh-cb-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}',
       '.dsh-cb-col{display:flex;flex-direction:column;gap:8px;min-width:0;}',
       '.dsh-cb-col-title{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--cb-text-3);font-variant-numeric:tabular-nums;padding-bottom:2px;}',
