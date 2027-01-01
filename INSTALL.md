@@ -50,15 +50,15 @@ clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 
 ## 5. 后续更新（无需重装，自己点更新）
 
-插件包名就是 **`dsh-alchemy-furnace`**（Plugins 详情页显示的名字）。Git 安装的包不会像 npm 包那样自动弹出 Versions 检查，按下面一次配置后即可在界面里识别更新：
+插件包名就是 **`dsh-alchemy-furnace`**（Plugins 详情页显示的名字，与仓库同名；1.2.0 起从 `@local/alchemy-furnace` 改名，旧包需一次性重装为新包名）。Git 安装的包不会像 npm 包那样自动弹出 Versions 检查，按下面一次配置后即可在界面里识别更新：
 
 1. **Plugins** → **Experimental plugins** → 打开 **Custom plugin indexes**
 2. 出现 **Discover** 标签 → **Add index source**，填入：
 
    ```
-   https://cdn.jsdelivr.net/gh/JackyBoring/dsh-alchemy-furnace@master/market-index.json
-   # 或直连 GitHub（网络通畅时）：
-   # https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
+   https://raw.githubusercontent.com/JackyBoring/dsh-alchemy-furnace/master/market-index.json
+   # 或 CDN（@master 可能有缓存延迟；锁定当前版本：
+   # https://cdn.jsdelivr.net/gh/JackyBoring/dsh-alchemy-furnace@feeb88b/market-index.json
    ```
 
 3. 之后仓库发布新版本时，**Discover** 卡片会显示 **Update available / Update**，由你点击 **Update** 即可；确认弹窗会列出目标 commit，不会在后台静默替换。
