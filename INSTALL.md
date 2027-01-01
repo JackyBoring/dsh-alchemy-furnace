@@ -5,15 +5,19 @@
 ### 方式 A：直接从 GitHub 安装（推荐，无需 clone，仓库根即插件包）
 
 1. 打开 DSH → **Plugins（插件）** → **Add plugin（添加插件）**
-2. 粘贴下面的 GitHub 仓库地址即可（无需 `path:` 子目录参数）：
+2. 粘贴下面的 GitHub 地址之一（无需 `path:` 子目录参数）：
 
    ```
-   https://github.com/JackyBoring/dsh-alchemy-furnace.git#<commit>
+   github:JackyBoring/dsh-alchemy-furnace#3ccd5088945026db6d59464b6e021d124fd0b629
+   # 或跟随默认分支：
+   github:JackyBoring/dsh-alchemy-furnace
+   # 或完整 HTTPS 地址：
+   https://github.com/JackyBoring/dsh-alchemy-furnace.git#3ccd5088945026db6d59464b6e021d124fd0b629
    ```
 
-3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功（也可直接填 `JackyBoring/dsh-alchemy-furnace` 跟随默认分支）
+3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功
 
-> 想跟随最新提交可把 `#` 后的 40 位 commit 换成 `master`，但生产使用建议锁定 commit，避免上游改动影响当前 profile。
+> 注意：裸写 `JackyBoring/dsh-alchemy-furnace` 会被当成 npm 包名并报 `not a package name the registry accepts`，必须带 `github:` 前缀或用完整 HTTPS URL。
 
 ### 方式 B：本地目录安装
 
