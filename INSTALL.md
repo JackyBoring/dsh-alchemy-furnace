@@ -2,22 +2,22 @@
 
 ## 1. 安装 UI 插件（必需）
 
-### 方式 A：直接从 GitHub 安装（推荐，无需 clone）
+### 方式 A：直接从 GitHub 安装（推荐，无需 clone，仓库根即插件包）
 
 1. 打开 DSH → **Plugins（插件）** → **Add plugin（添加插件）**
-2. 粘贴下面的 Git spec（已锁定 commit 与 `bundle/` 子目录）：
+2. 粘贴下面的 GitHub 仓库地址即可（无需 `path:` 子目录参数）：
 
    ```
-   https://github.com/JackyBoring/dsh-alchemy-furnace.git#4ad2e45e4667208534fd3a46d9449dd696b67dfa&path:bundle
+   https://github.com/JackyBoring/dsh-alchemy-furnace.git#<commit>
    ```
 
-3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功
+3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功（也可直接填 `JackyBoring/dsh-alchemy-furnace` 跟随默认分支）
 
 > 想跟随最新提交可把 `#` 后的 40 位 commit 换成 `master`，但生产使用建议锁定 commit，避免上游改动影响当前 profile。
 
 ### 方式 B：本地目录安装
 
-clone 本仓库后，在 **Add plugin** 中选择仓库内的 `bundle/` 目录。
+clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 
 版本要求：DSH `^0.4.0-rc.2`。不需要 npm install，不需要 API key，不需要改 `cordis.yml`。
 

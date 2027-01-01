@@ -8,7 +8,7 @@
 
 | 路径 | 作用 |
 |---|---|
-| `bundle/` | DSH 插件包（UI），Add plugin 选择此目录 |
+| `package.json` / `client.js` / `index.js` / `cordis.patch.yml` / `locale/` / `icon.svg` | DSH 插件包（仓库根即包），Add plugin 直接粘贴 GitHub 仓库地址 |
 | `.agents/skills/` | 六个角色技能：product-manager / ui-designer / developer / tester / reviewer / reflector |
 | `AGENTS.md.template` | 自动决策与流水线规范（去掉本机绝对路径） |
 | `INSTALL.md` | 安装与使用说明 |
@@ -29,6 +29,6 @@
 
 ## 质量记录
 
-- 门禁 `bundle/tests/render-test.mjs` 477/477 全过
+ - 门禁 `tests/render-test.mjs` 477/477 全过
 - UI 走查节点见 [docs/design-and-history/ui-walkthrough-checklist.md](docs/design-and-history/ui-walkthrough-checklist.md)
 - 空白视图根因与修复见 [docs/design-and-history/test-reports/blank-view-root-cause.md](docs/design-and-history/test-reports/blank-view-root-cause.md)
