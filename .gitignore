@@ -2,3 +2,4 @@
 factory/worktrees/
 factory/history.jsonl
 *.log
+bundle/

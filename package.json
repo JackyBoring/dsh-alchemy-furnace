@@ -1,6 +1,6 @@
 {
   "name": "@local/alchemy-furnace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "炼丹炉：多 Agent 协作控制台。会话侧 Tab 绑定当前会话，横向卡片展示各角色 Agent 状态与当前活动，Timeline 需求树按整棵需求筛选，任务三栏与终端式协作日志，蓝白科技主题跟随宿主深浅切换",
@@ -20,7 +20,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "docs"
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md"
   ],
   "dsh": {
     "bundle": {
