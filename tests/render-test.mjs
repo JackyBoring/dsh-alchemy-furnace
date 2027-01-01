@@ -418,7 +418,7 @@ function runPlugin(sessions, remote, opts = {}) {
   new Function('window', code)(globalThis.window)
   globalThis.window = undefined
   eq(factories.length, 1, 'module loader captured exactly one factory')
-  eq(factories[0].id, '@local/alchemy-furnace', 'factory id is the package name')
+  eq(factories[0].id, 'dsh-alchemy-furnace', 'factory id is the package name')
   const plugin = factories[0].factory((name) => {
     if (name === 'react') return React
     throw new Error('unexpected require: ' + name)
@@ -623,7 +623,7 @@ const remoteLog = []
 const s1 = runPlugin(makeSessions(), makeRemote(remoteLog))
 ok(s1.slots['conversation.view'] !== null, 'conversation.view tab registered')
 eq(s1.slots['conversation.view'].options?.name, 'conversation.view', 'registration names the conversation.view slot')
-eq(s1.slots['conversation.view'].options?.id, '@local/alchemy-furnace:kanban', 'view id is package-scoped (pkg:kanban)')
+eq(s1.slots['conversation.view'].options?.id, 'dsh-alchemy-furnace:kanban', 'view id is package-scoped (pkg:kanban)')
 eq(s1.slots['conversation.view'].options?.order, 21, 'tab order preserved (21)')
 eq(s1.slots['conversation.view'].options?.label(), '炼丹炉', 'tab label is the localized title (zh)')
 ok(typeof s1.slots['conversation.view'].component === 'function', 'tab component is a function')

@@ -36,13 +36,13 @@
  *    renders a 暂无快照 placeholder when the channel or files are unavailable.
  */
 window.__ModuleLoader__.load({
-  id: '@local/alchemy-furnace',
+  id: 'dsh-alchemy-furnace',
   factory(require) {
     const React = require('react')
     const { useState, useEffect, useMemo, useCallback, useRef, useSyncExternalStore, Fragment } = React
     const h = React.createElement
 
-    const PKG = '@local/alchemy-furnace'
+    const PKG = 'dsh-alchemy-furnace'
     const VIEW_ID = PKG + ':kanban'
     const NS = 'kanbanV3'
     const POLL_MS = 3000

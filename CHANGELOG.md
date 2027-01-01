@@ -1,5 +1,10 @@
 # 炼丹炉更新日志
 
+## 1.2.0
+
+ - 包名统一为无 scope 的 `dsh-alchemy-furnace`（与仓库同名，对齐 DSH 内置/官方插件的命名风格）；插件行 id 同步为 `dsh-alchemy-furnace:kanban`。
+ - 提供 `market-index.json` 与重建脚本，支持在 Discover 中由用户自行点击更新。
+
 ## 1.1.0
 
  - 重绘插件图标：36×36 透明背景炼丹炉（炉鼎 + 蓝色丹火），符合 DSH artwork 规范，去掉旧版 64×64 底板方框。
