@@ -51,16 +51,17 @@ ok(skillLines <= state.red_lines['SKILL.md_max_lines'], 'developer SKILL.md unde
 ok(existsSync(join(root, 'docs/feature-map.md')), 'feature map present')
 const { apply } = await import(join(root, 'index.js'))
 const reg = []
-apply({ skills: { register: s => reg.push(s) } })
+const stubCtx = { inject: (names, fn) => fn(stubCtx), skills: { register: s => reg.push(s) } }
+apply(stubCtx)
 ok(reg.length === 6 && reg.every(s => s.name && s.description && s.content), 'embedded skills auto-register', reg.map(s => s.name).join(', '))
 const homeBak = process.env.DSH_HOME
 const tmpHome = mkdtempSync(join(tmpdir(), 'af-doctor-'))
 process.env.DSH_HOME = tmpHome
 const agentsTarget = join(tmpHome, 'AGENTS.md')
 writeFileSync(agentsTarget, '# 用户自定义\n保留此行\n')
-apply({ skills: { register: () => {} } })
+apply(stubCtx)
 const a1 = readFileSync(agentsTarget, 'utf8')
-apply({ skills: { register: () => {} } })
+apply(stubCtx)
 const a2 = readFileSync(agentsTarget, 'utf8')
 if (homeBak === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = homeBak
 ok(a1.includes('保留此行') && a1.includes('alchemy-furnace:begin') && a1 === a2, 'AGENTS.md merge preserves user rules and is idempotent')

@@ -50,14 +50,16 @@ function ensureAgentsRules() {
 
 export function apply(ctx) {
   ensureAgentsRules()
-  if (!ctx?.skills || typeof ctx.skills.register !== 'function') return
-  let entries = []
-  try { entries = readdirSync(join(HERE, 'skills'), { withFileTypes: true }) } catch { return }
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
-    try {
-      const skill = parseSkillFile(join(HERE, 'skills', entry.name, 'SKILL.md'))
-      if (skill) ctx.skills.register({ ...skill, provider: 'dsh-alchemy-furnace' })
-    } catch { /* skip unreadable skill, never block activation */ }
-  }
+  if (!ctx || typeof ctx.inject !== 'function') return
+  ctx.inject(['skills'], skillCtx => {
+    let entries = []
+    try { entries = readdirSync(join(HERE, 'skills'), { withFileTypes: true }) } catch { return }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue
+      try {
+        const skill = parseSkillFile(join(HERE, 'skills', entry.name, 'SKILL.md'))
+        if (skill) skillCtx.skills.register({ ...skill, source: 'bundled', provider: 'dsh-alchemy-furnace' })
+      } catch { /* skip unreadable skill, never block activation */ }
+    }
+  })
 }
