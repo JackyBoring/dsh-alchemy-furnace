@@ -22,8 +22,8 @@
 ## 发布节奏
 
 - 合并到 `master` → `doctor` 工作流跑确定性门禁并检查市场索引是否最新
-- 推送 `v<version>` tag（如 `v1.4.0`）→ `publish npm` 工作流校验 tag / 版本 / 索引后自动发布到 npm
-- 需在仓库 Settings → Secrets 配置 `NPM_TOKEN`（npm Automation token，具备 `dsh-alchemy-furnace` 发布权限）
+- 推送 `v<version>` tag（如 `v1.4.0`）→ `publish npm` 工作流校验 tag / 版本 / 索引后，通过 **npm Trusted Publishing（OIDC）**自动发布到 npm，带 provenance，无需长期令牌
+- npm 包：<https://www.npmjs.com/package/dsh-alchemy-furnace>（当前 1.4.0）
 
 ## 界面能力
 

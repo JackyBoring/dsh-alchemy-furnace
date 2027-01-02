@@ -8,7 +8,7 @@
 2. 输入包名：`dsh-alchemy-furnace`
 3. 点击应用，刷新页面；对话标签栏出现「**炼丹炉**」即安装成功
 
-> npm 版本由 GitHub Actions 在打 `v<version>` tag 后自动发布；Installed 详情页原生提供「重新检查 / 已是最新版本 / 更新」，无需额外配置。
+> 已发布到 npm：<https://www.npmjs.com/package/dsh-alchemy-furnace>；后续版本由 GitHub Actions 在打 `v<version>` tag 后经 Trusted Publishing（OIDC）自动发布。Installed 详情页原生提供「重新检查 / 已是最新版本 / 更新」，无需额外配置。
 
 ### 方式 B：直接从 GitHub 安装（无需 clone，仓库根即插件包）
 
