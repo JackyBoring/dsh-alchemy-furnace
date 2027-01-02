@@ -21,6 +21,18 @@
       },
       "versions": [
         {
+          "version": "2.0.0",
+          "publishTimestamp": 1798868105,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/JackyBoring/dsh-alchemy-furnace.git",
+            "commit": "4aa9879c2f1b8a696bea4c80e650037b28f0da5e"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.2"
+          }
+        },
+        {
           "version": "1.5.4",
           "publishTimestamp": 1798866341,
           "source": {
