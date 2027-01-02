@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "last_run_at": "2027-01-02T09:02:57+08:00",
-  "iteration": "1.5.1",
+  "last_run_at": "2027-01-02T09:04:47+08:00",
+  "iteration": "1.5.2",
   "source": "@poteto 7-layer determinism + incremental evolution protocol",
-  "cursor_commit": "c1bb95837f877a0d451d627c9a72d81ca32de146",
+  "cursor_commit": "50bc88c76c023a0d5a961760e88cb0c898daa213",
   "red_lines": {
     "client.js_max_lines": 3000,
     "SKILL.md_max_lines": 160,
