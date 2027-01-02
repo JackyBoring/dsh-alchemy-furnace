@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -30,7 +31,5 @@ jobs:
           '
           TOP=$(node -p 'require("./market-index.json").plugins[0].versions[0].source.commit')
           git merge-base --is-ancestor "$TOP" "$GITHUB_SHA"
-      - name: Publish to npm
+      - name: Publish to npm via Trusted Publishing (OIDC)
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
