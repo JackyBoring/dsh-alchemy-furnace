@@ -116,6 +116,11 @@ window.__ModuleLoader__.load({
       noSessionSub: '往炉里投入一条需求，便会自动开炉、派活、验收。',
       noSessionHint: 'waiting for session projections…',
       sectionPipeline: '流水线 × Agent',
+      furnaceNow: '正在炼',
+      furnaceStuck: '卡在',
+      furnaceNext: '下一步',
+      furnaceIdle: '炉子空着 · 提一条实现需求，或点「▸ 发起流水线」开炉',
+      furnaceEnded: '上一轮已结束，等待新需求',
       sectionTasks: '任务树',
       sectionLog: '协作日志',
       logSearch: '筛选日志',
@@ -138,8 +143,8 @@ window.__ModuleLoader__.load({
       actionFailed: '等待处理',
       labelAction: '动作',
       labelElapsed: '耗时',
-      labelContextBar: '上下文占用（非进度）',
-      contextTip: '模型上下文窗口占用率：超过 80% 变黄、90% 变红；不代表任务完成进度。',
+      labelContextBar: '上下文容量',
+      contextTip: '10 格代表模型上下文窗口容量（每格 10%）：超过 80% 变黄、90% 变红；不代表任务完成进度。',
       advanceTo: '推进: {stage}',
       laneFlex: '机动',
       laneFlexWho: '非编制内',
@@ -153,6 +158,8 @@ window.__ModuleLoader__.load({
       treeBlocked: '受阻',
       treeRetired: '已退役',
       emptyTasks: '当前会话没有 Timeline 任务树数据（未启用或尚无任务）。',
+      emptyTasksCompact: '任务树 · 暂无需求，提一条需求后自动生成',
+      emptyLogCompact: '协作日志 · 等待第一条协作动作',
       emptyLog: '暂无协作动作记录。',
       logCount: '最新 {n} 条',
       logSpawn: '启动子 Agent',
@@ -233,6 +240,11 @@ window.__ModuleLoader__.load({
       noSessionSub: 'Feed the furnace a request; it will light up, delegate, and refine.',
       noSessionHint: 'waiting for session projections…',
       sectionPipeline: 'Pipeline × Agents',
+      furnaceNow: 'Forging',
+      furnaceStuck: 'Blocked',
+      furnaceNext: 'Next',
+      furnaceIdle: 'Furnace idle · describe a task or use "▸ Start pipeline"',
+      furnaceEnded: 'Previous run ended, awaiting a new request',
       sectionTasks: 'Task tree',
       sectionLog: 'Activity log',
       logSearch: 'Filter log',
@@ -255,8 +267,8 @@ window.__ModuleLoader__.load({
       actionFailed: 'needs attention',
       labelAction: 'Action',
       labelElapsed: 'Elapsed',
-      labelContextBar: 'Context used (not progress)',
-      contextTip: 'Model context-window usage: warns at 80%, danger at 90%. Not task completion progress.',
+      labelContextBar: 'Context capacity',
+      contextTip: '10 slots = model context window capacity (10% each): warns at 80%, danger at 90%. Not task completion progress.',
       laneFlex: 'Flex',
       laneFlexWho: 'Non-roster',
       laneUser: 'Raised by the user · no resident agent',
@@ -269,6 +281,8 @@ window.__ModuleLoader__.load({
       treeBlocked: 'Blocked',
       treeRetired: 'Retired',
       emptyTasks: 'No Timeline task-tree data for this session (not enabled, or no tasks yet).',
+      emptyTasksCompact: 'Task tree · no requirements yet',
+      emptyLogCompact: 'Activity log · waiting for the first collaboration action',
       emptyLog: 'No collaboration activity yet.',
       logCount: 'last {n}',
       logSpawn: 'Spawned subagent',
@@ -583,7 +597,7 @@ window.__ModuleLoader__.load({
         const tryBind = () => {
           if (cancelled) return
           const binding = sessionId ? sessions.binding(sessionId) : undefined
-          if (binding && binding.eventSource) {
+          if (binding && binding.eventSource && typeof binding.eventSource.getSnapshot === 'function') {
             setSource(binding.eventSource)
             return
           }
@@ -596,7 +610,7 @@ window.__ModuleLoader__.load({
         }
       }, [sessions, sessionId])
       const subscribe = useCallback((cb) => (source ? source.subscribe(cb) : () => {}), [source])
-      const getSnapshot = useCallback(() => (source ? source.getSnapshot() : null), [source])
+      const getSnapshot = useCallback(() => (source && typeof source.getSnapshot === 'function' ? source.getSnapshot() : null), [source])
       return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
     }
 
@@ -984,6 +998,19 @@ window.__ModuleLoader__.load({
      * the meter (green ≤80 / yellow >80 / red >90); straight segments only.
      * Fewer than two samples render the dashed baseline + hint (A4).
      */
+    /** V2.3: discrete 10-slot capacity meter — deliberately not a progress bar. */
+    function CapacitySlots({ t, pct, tone }) {
+      const filled = Math.min(10, Math.max(0, Math.round((pct ?? 0) / 10)))
+      return h("div", {
+        className: "dsh-cb-meter dsh-cb-slots" + (tone ? " dsh-cb-meter-" + tone : ""),
+        role: "meter",
+        "aria-label": t("labelContextBar"),
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": Math.min(100, pct),
+        title: t("contextTip"),
+      }, Array.from({ length: 10 }, (_, i) => h("i", { key: i, className: i < filled ? "on" : "" })))
+    }
     function Sparkline({ t, samples, tone, width, height }) {
     const w = width ?? 60
     const hgt = height ?? 20
@@ -1064,7 +1091,7 @@ window.__ModuleLoader__.load({
     } else if (health === 'stalled') {
       activity = { k: 'stalled', label: 'STALL', text: '停滞：' + (action !== '—' ? action : '无投影推进') }
     } else if (health === 'failed') {
-      activity = { k: 'ended', label: 'ENDED', text: '未正常结束：上一轮会话中断' }
+      activity = { k: 'ended', label: 'ENDED', text: '未正常结束：会话中断' }
     } else if (onStage && lastAction) {
       activity = { k: 'idle', label: 'IDLE', text: '最近动作：' + lastAction }
     }
@@ -1093,39 +1120,38 @@ window.__ModuleLoader__.load({
       h("span", { className: "dsh-cb-activity-k" }, activity.label),
       h("span", { className: "dsh-cb-activity-t" }, activity.text)),
     h("div", { className: "dsh-cb-card-details" },
-    h("div", { className: "dsh-cb-hero", title: t("contextTip") },
+    (pct !== null && pct > 0) || running
+    ? h("div", { className: "dsh-cb-hero", title: t("contextTip") },
     h("div", { className: "dsh-cb-hero-label" }, t("labelContextBar")),
     h("div", { className: "dsh-cb-hero-value" },
     h("span", { className: "dsh-cb-hero-num" + (tone !== "" ? " dsh-cb-meter-" + tone : "") },
     pct !== null ? pct + "%" : "—"),
-    pct !== null && !frameAgent ? h("span", { className: "dsh-cb-hero-aux" },
+    !frameAgent ? h("span", { className: "dsh-cb-hero-aux" },
     fmtTokens((values.contextPressure && (values.contextPressure.projectedTokens ?? values.contextPressure.pressureTokens)) ?? null) + " / " + fmtTokens((values.contextPressure && values.contextPressure.contextWindow) ?? null)) : null,
     ),
     Sparkline({ t, samples: samplesOf(entry.id), tone, width: 60, height: 20 }),
-    pct !== null ? h("div", {
-    className: "dsh-cb-meter" + (tone !== "" ? " dsh-cb-meter-" + tone : ""),
-    role: "progressbar",
-    "aria-label": t("labelContextBar"),
-    title: t("contextTip"),
-    "aria-valuemin": 0,
-    "aria-valuemax": 100,
-    "aria-valuenow": Math.min(100, pct),
-    }, h("div", { className: "dsh-cb-meter-fill", style: { width: Math.min(100, pct) + "%" } })) : null,
-    ),
+    pct !== null ? CapacitySlots({ t, pct, tone }) : null,
+    )
+    : null,
     h("div", { className: "dsh-cb-meta" },
     h("div", { className: "dsh-cb-meta-task" },
-    h("span", { className: "dsh-cb-meta-k" }, t("taskRow")),
     task !== null
-    ? h("span", { className: "dsh-cb-task-chip", title: String(task.note ?? task.title ?? ""),
-    onClick: e => { e.stopPropagation(); onLocateTask(task) } }, "▸ " + String(task.title ?? ""))
-    : h("span", { className: "dsh-cb-meta-v dsh-cb-meta-dim" }, "—")),
-    h("div", { className: "dsh-cb-meta-main" },
-    h("span", { className: "dsh-cb-m" },
-    h("span", { className: "dsh-cb-meta-k" }, t("labelAction")),
-    h("span", { className: "dsh-cb-meta-v" + (actionRun && health === "normal" ? " dsh-cb-meta-v-run" : "") }, action)),
-    h("span", { className: "dsh-cb-m" },
-    h("span", { className: "dsh-cb-meta-k" }, t("labelElapsed")),
-    h("span", { className: "dsh-cb-meta-v" }, elapsed)))),
+    ? h(Fragment, null,
+      h("span", { className: "dsh-cb-meta-k" }, t("taskRow")),
+      h("span", { className: "dsh-cb-task-chip", title: String(task.note ?? task.title ?? ""),
+      onClick: e => { e.stopPropagation(); onLocateTask(task) } }, "▸ " + String(task.title ?? "")))
+    : null),
+    actionRun || health === 'stalled'
+    ? h("div", { className: "dsh-cb-meta-main" },
+      h("span", { className: "dsh-cb-m" },
+      h("span", { className: "dsh-cb-meta-k" }, t("labelAction")),
+      h("span", { className: "dsh-cb-meta-v" + (health === "normal" ? " dsh-cb-meta-v-run" : "") }, action)),
+      running
+      ? h("span", { className: "dsh-cb-m" },
+        h("span", { className: "dsh-cb-meta-k" }, t("labelElapsed")),
+        h("span", { className: "dsh-cb-meta-v" }, elapsed))
+      : null)
+    : null),
     // Operations live in the Agent details drawer so every card keeps the same height.
     ),
     )
@@ -1373,6 +1399,42 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-cb-modal-note' }, t('launcherMode'))))
     }
 
+    /** V2: one-line furnace status derived from real requirements and agent health. */
+    function FurnaceStatus({ t, trees, catalog, list, now, stage }) {
+      const active = (Array.isArray(trees) ? trees.slice().reverse() : []).find(tree => treeModeOf(tree) === 'active')
+      const activeTasks = Array.isArray(active?.tasks) ? active.tasks : []
+      const blocked = activeTasks.find(task => task?.status === 'blocked')
+      const next = activeTasks.find(task => task?.status === 'active' || task?.status === 'pending')
+      let stuck = null
+      const broken = []
+      let running = false
+      for (const entry of catalog) {
+        const timing = list?.projectionsBySession?.[entry.id]?.values?.subagentTiming
+        if (timing?.active && typeof timing.active.since === 'number') running = true
+        const health = deriveHealth(timing, now)
+        if (health === 'stalled' || health === 'failed') broken.push(childName(entry))
+      }
+      if (broken.length === 1) stuck = broken[0] + ' · 会话中断'
+      else if (broken.length > 1) stuck = broken.length + ' 个角色会话中断'
+      const idle = !active && !running && !stuck && !blocked
+      return h("div", { className: "dsh-cb-furnace" + (idle ? " dsh-cb-furnace-idle" : ""), role: "status" },
+        idle
+          ? h("span", { className: "dsh-cb-furnace-tip" }, t("furnaceIdle"))
+          : h(Fragment, null,
+            h("span", { className: "dsh-cb-furnace-seg" },
+              h("span", { className: "dsh-cb-furnace-k" }, t("furnaceNow")),
+              h("span", { className: "dsh-cb-furnace-v" }, active ? String(active.title ?? '') : t("furnaceEnded"))),
+            (stuck || blocked)
+            ? h("span", { className: "dsh-cb-furnace-seg dsh-cb-furnace-alert" },
+              h("span", { className: "dsh-cb-furnace-k" }, t("furnaceStuck")),
+              h("span", { className: "dsh-cb-furnace-v" }, stuck || blocked.title))
+            : null,
+            next
+            ? h("span", { className: "dsh-cb-furnace-seg" },
+              h("span", { className: "dsh-cb-furnace-k" }, t("furnaceNext")),
+              h("span", { className: "dsh-cb-furnace-v" }, String(next.title ?? '')))
+            : null))
+    }
     /** V7/F2: per-stage cumulative durations + bottleneck highlight. */
     function StageDuration({ t, entries, stage, folded, onToggle }) {
       const d = stageDurations(entries, stage)
@@ -1586,8 +1648,7 @@ window.__ModuleLoader__.load({
     pct !== null ? h("span", { className: "dsh-cb-hero-aux" },
     fmtTokens((values.contextPressure && (values.contextPressure.projectedTokens ?? values.contextPressure.pressureTokens)) ?? null) + " / " + fmtTokens((values.contextPressure && values.contextPressure.contextWindow) ?? null)) : null),
     Sparkline({ t, samples: samplesOf(entry.id), tone, width: 120, height: 24 }),
-    pct !== null ? h("div", { className: "dsh-cb-meter" + (tone !== "" ? " dsh-cb-meter-" + tone : "") },
-    h("div", { className: "dsh-cb-meter-fill", style: { width: Math.min(100, pct) + "%" } })) : null),
+    pct !== null ? CapacitySlots({ t, pct, tone }) : null),
     h("div", { className: "dsh-cb-dw-sec" },
     h("div", { className: "dsh-cb-dw-k" }, t("drawerElapsed")),
     h("div", { className: "dsh-cb-dw-kv" },
@@ -1623,19 +1684,18 @@ window.__ModuleLoader__.load({
     if (i !== null) tin = (tin ?? 0) + i
     if (o !== null) tout = (tout ?? 0) + o
 }
+    // V2: hide empty metric strip; cost has no data source and is never shown.
+    if (tin === null && tout === null) return null
     // F5: flash while the 600ms window is live after a value change.
     const inFlash = tin !== null && flashIfChanged("metric-in", tin) ? " dsh-cb-flash" : ""
     const outFlash = tout !== null && flashIfChanged("metric-out", tout) ? " dsh-cb-flash" : ""
     return h("div", { className: "dsh-cb-metrics" },
-    h("div", { className: "dsh-cb-metric" },
+    tin !== null ? h("div", { className: "dsh-cb-metric" },
     h("span", { className: "dsh-cb-metric-k" }, t("metricsIn")),
-    h("span", { className: "dsh-cb-metric-v" + inFlash }, tin !== null ? fmtTokens(tin) : "—")),
-    h("div", { className: "dsh-cb-metric" },
+    h("span", { className: "dsh-cb-metric-v" + inFlash }, fmtTokens(tin))) : null,
+    tout !== null ? h("div", { className: "dsh-cb-metric" },
     h("span", { className: "dsh-cb-metric-k" }, t("metricsOut")),
-    h("span", { className: "dsh-cb-metric-v" + outFlash }, tout !== null ? fmtTokens(tout) : "—")),
-    h("div", { className: "dsh-cb-metric" },
-    h("span", { className: "dsh-cb-metric-k" }, t("metricCost")),
-    h("span", { className: "dsh-cb-metric-v dsh-cb-metric-dim" }, "—")))
+    h("span", { className: "dsh-cb-metric-v" + outFlash }, fmtTokens(tout))) : null)
 }
 
     /**
@@ -2091,9 +2151,14 @@ window.__ModuleLoader__.load({
                 h("div", { className: "dsh-cb-empty-hint" }, t("noSessionHint"))))
             : h(Fragment, null,
               MetricBar({ t, catalog, list }),
-              ReplayBar({ t, replay, onSeek: idx => { viewState.replay.idx = idx; viewState.replay.active = true; poke() }, onExit: () => { viewState.replay.active = false; poke() }, onCompare: () => { viewState.compareOpen = true; poke() } }),
+              FurnaceStatus({ t, trees: visibleTrees, catalog, list, now, stage }),
+              replay.status === 'ready'
+                ? ReplayBar({ t, replay, onSeek: idx => { viewState.replay.idx = idx; viewState.replay.active = true; poke() }, onExit: () => { viewState.replay.active = false; poke() }, onCompare: () => { viewState.compareOpen = true; poke() } })
+                : null,
               viewState.compareOpen ? CompareDialog({ t, frames: replay.frames, onClose: () => { viewState.compareOpen = false; poke() } }) : null,
-              StageDuration({ t, entries: eventEntries, stage, folded: viewState.durationFolded, onToggle: () => { viewState.durationFolded = !viewState.durationFolded; poke() } }),
+              dur.totalMs > 0
+                ? StageDuration({ t, entries: eventEntries, stage, folded: viewState.durationFolded, onToggle: () => { viewState.durationFolded = !viewState.durationFolded; poke() } })
+                : null,
               h("div", { className: "dsh-cb-body" },
                 h("section", { className: "dsh-cb-section" },
                   h("div", { className: "dsh-cb-section-label" },
@@ -2115,22 +2180,22 @@ window.__ModuleLoader__.load({
                       h('button', { className: viewState.taskView === 'graph' ? 'on' : '', onClick: () => { viewState.taskView = 'graph'; viewState.taskShowAll = true; viewState.taskDoneOnly = false; poke() } }, t('taskGraph'))),
                     h("span", { className: "dsh-cb-count" }, String(visibleTaskCount))),
                    visibleTrees === null || visibleTrees.length === 0
-                      ? (taskMode === 'all' ? h("div", { className: "dsh-cb-empty" }, t("emptyTasks")) : null)
+                      ? h("div", { className: "dsh-cb-empty-section" }, t("emptyTasksCompact"))
                      : visibleTrees.map(tree => viewState.taskView === 'graph'
                        ? h(DepGraph, { key: tree.id, t, tree, onLocate: locateTask })
-                       : h(TreeColumns, { key: tree.id, t, tree }))),
+                        : h(TreeColumns, { key: tree.id, t, tree }))),
                 h("section", { className: "dsh-cb-section" },
                   h("div", { className: "dsh-cb-section-label" },
                     t("sectionLog"),
                     h("span", { className: "dsh-cb-count" }, t("logCount", { n: shownLogRows.length })),
-                    h("input", {
+                    shownLogRows.length > 0 || viewState.logQuery !== '' ? h("input", {
                       className: "dsh-cb-log-search",
                       type: "search",
                       value: viewState.logQuery,
                       placeholder: t("logSearchPlaceholder"),
                       "aria-label": t("logSearch"),
                       onChange: e => { viewState.logQuery = String(e.target.value ?? ''); poke() },
-                    }),
+                    }) : null,
                     viewState.logQuery !== ''
                       ? h("button", { className: "dsh-cb-log-clear", "aria-label": t("cancel"), title: t("cancel"), onClick: () => { viewState.logQuery = ''; poke() } }, "×")
                       : null),
@@ -2341,10 +2406,11 @@ window.__ModuleLoader__.load({
       '.dsh-cb-spark-none{color:var(--cb-text-3);}',
       '.dsh-cb-spark-base{stroke:var(--cb-border-active);stroke-dasharray:3 3;}',
       '.dsh-cb-spark-hint{font-size:9px;color:var(--cb-text-3);}',
-      '.dsh-cb-meter{height:6px;background-color:var(--cb-surface-active);overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--cb-border-active) calc(10% - 1px),var(--cb-border-active) 10%);}',
-      '.dsh-cb-meter-fill{height:100%;background:var(--cb-green);}',
-      '.dsh-cb-meter.dsh-cb-meter-warn .dsh-cb-meter-fill{background:var(--cb-yellow);}',
-      '.dsh-cb-meter.dsh-cb-meter-danger .dsh-cb-meter-fill{background:var(--cb-red);}',
+      '.dsh-cb-slots{display:flex;gap:3px;height:7px;background:none;overflow:visible;}',
+      '.dsh-cb-slots i{flex:1;min-width:0;background:var(--cb-border);}',
+      '.dsh-cb-slots i.on{background:var(--cb-green);}',
+      '.dsh-cb-slots.dsh-cb-meter-warn i.on{background:var(--cb-yellow);}',
+      '.dsh-cb-slots.dsh-cb-meter-danger i.on{background:var(--cb-red);}',
       // segment 3: meta block (main row + P7 task row) under one hairline
       '.dsh-cb-meta{display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:10px;border-top:1px solid var(--cb-border);}',
       '.dsh-cb-meta-main{display:flex;align-items:center;gap:16px;min-width:0;}',
@@ -2511,6 +2577,14 @@ window.__ModuleLoader__.load({
       '.dsh-cb-header{background:linear-gradient(90deg,var(--cb-surface-active),var(--cb-surface) 42%);border:1px solid var(--cb-border-active);border-top:3px solid var(--cb-accent);box-shadow:0 0 0 1px var(--cb-accent-subtle),0 12px 30px var(--cb-accent-subtle);}',
       '.dsh-cb-sys{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--cb-accent-text);border:1px solid var(--cb-accent);background:var(--cb-surface-active);padding:2px 7px;flex:none;}',
       '.dsh-cb-bottleneck{font-size:10px;font-weight:600;letter-spacing:.6px;color:var(--cb-accent-text);border:1px solid var(--cb-card-line);background:var(--cb-surface-active);padding:2px 7px;flex:none;font-variant-numeric:tabular-nums;}',
+      '.dsh-cb-furnace{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;background:var(--cb-surface);border:1px solid var(--cb-card-line);border-left:3px solid var(--cb-accent);font-size:12px;min-width:0;}',
+      '.dsh-cb-furnace-idle{border-left-color:var(--cb-text-3);color:var(--cb-text-3);}',
+      '.dsh-cb-furnace-tip{color:var(--cb-text-2);}',
+      '.dsh-cb-furnace-seg{display:inline-flex;align-items:center;gap:6px;min-width:0;}',
+      '.dsh-cb-furnace-k{font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--cb-text-3);flex:none;}',
+      '.dsh-cb-furnace-v{font-weight:600;color:var(--cb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;}',
+      '.dsh-cb-furnace-alert .dsh-cb-furnace-k,.dsh-cb-furnace-alert .dsh-cb-furnace-v{color:var(--cb-red);}',
+      '.dsh-cb-empty-section{padding:8px 12px;font-size:11px;color:var(--cb-text-3);border:1px dashed var(--cb-card-line);background:var(--cb-surface);}',
       '.dsh-cb-section{position:relative;box-shadow:0 8px 24px var(--cb-accent-subtle);transition:border-color 140ms var(--ease-out);}',
       '.dsh-cb-section::before,.dsh-cb-section::after{content:" ";position:absolute;width:10px;height:10px;border-color:var(--cb-accent);border-style:solid;pointer-events:none;}',
       '.dsh-cb-section::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}.dsh-cb-section::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}',
