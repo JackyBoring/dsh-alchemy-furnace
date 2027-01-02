@@ -35,6 +35,6 @@
 
 ## 质量记录
 
- - 门禁 `tests/render-test.mjs` 490/490 全过；`node scripts/doctor.mjs` 一条命令跑全套发布体检；GitHub Actions `doctor` 工作流自动守门
+ - 门禁 `tests/render-test.mjs` 491/491 全过；`node scripts/doctor.mjs` 一条命令跑全套发布体检；GitHub Actions `doctor` 工作流自动守门
 - UI 走查节点见 [docs/design-and-history/ui-walkthrough-checklist.md](docs/design-and-history/ui-walkthrough-checklist.md)
 - 空白视图根因与修复见 [docs/design-and-history/test-reports/blank-view-root-cause.md](docs/design-and-history/test-reports/blank-view-root-cause.md)
