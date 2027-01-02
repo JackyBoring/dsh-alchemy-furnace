@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Ensure npm CLI with OIDC trusted publishing support
+        run: |
+          npm install -g npm@latest
+          npm --version
       - name: Deterministic doctor gate
         run: node scripts/doctor.mjs
       - name: Verify tag, version and index alignment
