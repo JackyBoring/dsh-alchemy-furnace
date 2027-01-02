@@ -28,7 +28,23 @@ function ensureAgentsRules() {
     const home = process.env.DSH_HOME || join(homedir(), '.dsh')
     const target = join(home, 'AGENTS.md')
     const template = join(HERE, 'AGENTS.md.template')
-    if (!existsSync(target) && existsSync(template)) writeFileSync(target, readFileSync(template, 'utf8'))
+    if (!existsSync(template)) return
+    const BEGIN = '<!-- alchemy-furnace:begin -->'
+    const END = '<!-- alchemy-furnace:end -->'
+    const managed = BEGIN + '\n' + readFileSync(template, 'utf8').trim() + '\n' + END + '\n'
+    const current = existsSync(target) ? readFileSync(target, 'utf8') : ''
+    if (current.includes('<!-- alchemy-furnace:disabled -->')) return
+    if (current.includes(BEGIN) && current.includes(END)) {
+      const next = current.replace(new RegExp(BEGIN + '[\\s\\S]*?' + END + '\\n?'), managed)
+      if (next !== current) writeFileSync(target, next)
+      return
+    }
+    if (current.trim() === readFileSync(template, 'utf8').trim()) {
+      writeFileSync(target, managed)
+      return
+    }
+    const sep = current.length === 0 ? '' : (/\n$/.test(current) ? '\n' : '\n\n')
+    writeFileSync(target, current + sep + managed)
   } catch { /* never block activation on home-directory rules */ }
 }
 
