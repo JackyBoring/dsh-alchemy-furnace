@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.5.1",
+    "commit": "c1bb95837f877a0d451d627c9a72d81ca32de146",
+    "publishTimestamp": 1798851777
+  },
+  {
     "version": "1.5.0",
     "commit": "d91f5526e6d9db2a91d37f32b8e66015e0c8cd84",
     "publishTimestamp": 1798851552
