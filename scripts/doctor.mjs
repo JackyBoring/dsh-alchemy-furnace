@@ -24,7 +24,8 @@ const gate = execFileSync(process.execPath, [join(root, 'tests/render-test.mjs')
 ok(/ALL \d+ CHECKS PASSED/.test(gate), 'render-test gate', gate.trim().split('\n').pop())
 
 // 2. shipped surface (no local paths or secrets)
-const shipped = ['package.json', 'client.js', 'index.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/zh.json', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'README.md', 'CHANGELOG.md']
+const roles = ['developer', 'product-manager', 'reflector', 'reviewer', 'tester', 'ui-designer']
+const shipped = ['package.json', 'client.js', 'index.js', 'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/zh.json', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'README.md', 'CHANGELOG.md', 'AGENTS.md.template', ...roles.map(r => 'skills/' + r + '/SKILL.md')]
 const leak = shipped.filter(f => existsSync(join(root, f)) && /\/Users\/|gho_|ghp_|api[_-]?key/.test(read(f)))
 ok(leak.length === 0, 'shipped files clean', leak.length ? leak.join(', ') : '')
 ok(pkg.files.includes('docs/DETAIL.md') && !pkg.files.includes('docs'), 'package files scoped')
@@ -47,6 +48,10 @@ const skillLines = read('.agents/skills/developer/SKILL.md').split('\n').length
 ok(clientLines <= state.red_lines['client.js_max_lines'], 'client.js under red line', clientLines + '/' + state.red_lines['client.js_max_lines'])
 ok(skillLines <= state.red_lines['SKILL.md_max_lines'], 'developer SKILL.md under red line', skillLines + '/' + state.red_lines['SKILL.md_max_lines'])
 ok(existsSync(join(root, 'docs/feature-map.md')), 'feature map present')
+const { apply } = await import(join(root, 'index.js'))
+const reg = []
+apply({ skills: { register: s => reg.push(s) } })
+ok(reg.length === 6 && reg.every(s => s.name && s.description && s.content), 'embedded skills auto-register', reg.map(s => s.name).join(', '))
 
 console.log(fails === 0 ? '\nDOCTOR OK' : '\nDOCTOR FAILED: ' + fails)
 process.exitCode = fails === 0 ? 0 : 1

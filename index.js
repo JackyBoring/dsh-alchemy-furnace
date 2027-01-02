@@ -1,2 +1,47 @@
-/** Host half of the collaboration kanban bundle; the Client module owns all rendering. */
-export function apply() {}
+/**
+ * Host half of 炼丹炉 (dsh-alchemy-furnace).
+ * Registers the six bundled role skills directly into DSH's skill registry,
+ * so installing the npm package needs no manual skill copy.
+ */
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+
+export function parseSkillFile(file) {
+  const text = readFileSync(file, 'utf8')
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+  if (!match) return null
+  const meta = {}
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/)
+    if (kv) meta[kv[1]] = kv[2].replace(/^['"]|['"]$/g, '')
+  }
+  if (!meta.name || !meta.description) return null
+  return { name: meta.name, description: meta.description, content: text.slice(match[0].length).trim() }
+}
+
+function ensureAgentsRules() {
+  try {
+    const home = process.env.DSH_HOME || join(homedir(), '.dsh')
+    const target = join(home, 'AGENTS.md')
+    const template = join(HERE, 'AGENTS.md.template')
+    if (!existsSync(target) && existsSync(template)) writeFileSync(target, readFileSync(template, 'utf8'))
+  } catch { /* never block activation on home-directory rules */ }
+}
+
+export function apply(ctx) {
+  ensureAgentsRules()
+  if (!ctx?.skills || typeof ctx.skills.register !== 'function') return
+  let entries = []
+  try { entries = readdirSync(join(HERE, 'skills'), { withFileTypes: true }) } catch { return }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue
+    try {
+      const skill = parseSkillFile(join(HERE, 'skills', entry.name, 'SKILL.md'))
+      if (skill) ctx.skills.register({ ...skill, provider: 'dsh-alchemy-furnace' })
+    } catch { /* skip unreadable skill, never block activation */ }
+  }
+}

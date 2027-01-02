@@ -9,7 +9,7 @@
 | 路径 | 作用 |
 |---|---|
 | `package.json` / `client.js` / `index.js` / `cordis.patch.yml` / `locale/` / `icon.svg` | DSH 插件包（仓库根即包），Add plugin 直接粘贴 GitHub 仓库地址 |
-| `.agents/skills/` | 六个角色技能：product-manager / ui-designer / developer / tester / reviewer / reflector |
+| `skills/` 与 `.agents/skills/` | 六个角色技能：product-manager / ui-designer / developer / tester / reviewer / reflector；`skills/` 内嵌进 npm 包并由 Host 自动注册 |
 | `AGENTS.md.template` | 自动决策与流水线规范（去掉本机绝对路径） |
 | `INSTALL.md` | 安装与使用说明 |
 | `docs/design-and-history/` | 从 V4 到 V10 的设计、PRD、测试报告、UI 走查清单与空白根因记录 |

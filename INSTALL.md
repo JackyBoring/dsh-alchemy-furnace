@@ -35,14 +35,11 @@ clone 本仓库后，在 **Add plugin** 中选择仓库根目录。
 
 开发者体检：在项目根运行 `node scripts/doctor.mjs`，一条命令校验门禁、发布清单、图标、市场索引与体积红线。
 
-## 2. 安装角色技能与自动决策规则（推荐，获得完整协作能力）
+## 2. 角色技能与自动决策规则（1.5.0 起已自动安装）
 
-只装 UI 时看板能打开但没有自动拆角色，需要补上这一步：
+六个角色技能已内嵌在 npm 包中，插件加载时通过 `ctx.skills.register` 自动注册；`~/.dsh/AGENTS.md` 若不存在也会自动生成。**无需手动复制任何文件**，装完即可正常提需求。
 
-1. 把 `.agents/skills/` 下的六个角色目录复制到你的项目根目录 `.agents/skills/`（DSH 自动扫描），或用户全局 `~/.dsh/skills/`：
-   `product-manager` / `ui-designer` / `developer` / `tester` / `reviewer` / `reflector`
-2. 把 `AGENTS.md.template` 复制到 `~/.dsh/AGENTS.md`（全局生效）或项目根目录 `AGENTS.md`（项目生效）
-3. 重启或新开一个会话
+如需在项目内定制某个角色技能，可把 `.agents/skills/` 下对应目录复制到项目的 `.agents/skills/`（优先级高于内嵌技能）。
 
 ## 3. 开始使用
 
