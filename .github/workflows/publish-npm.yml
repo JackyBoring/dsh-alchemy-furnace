@@ -17,7 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
       - name: Deterministic doctor gate
         run: node scripts/doctor.mjs
       - name: Verify tag, version and index alignment
